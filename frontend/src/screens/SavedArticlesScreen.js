@@ -1,14 +1,17 @@
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import React, { useState, useCallback, useRef } from 'react';
 import {
   View,
   Text,
   FlatList,
   TouchableOpacity,
+  Pressable,
   StyleSheet,
   Animated,
   ActivityIndicator,
   RefreshControl,
+  Platform,
 } from 'react-native';
+import { useFocusEffect } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import { COLORS, FONTS, SIZES, SHADOWS } from '../constants/theme';
 import { userAPI } from '../services/api';
@@ -18,9 +21,12 @@ const SavedArticlesScreen = () => {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
 
-  useEffect(() => {
-    fetchSaved();
-  }, []);
+  // Auto-refresh every time user navigates to this tab
+  useFocusEffect(
+    useCallback(() => {
+      fetchSaved();
+    }, [])
+  );
 
   const fetchSaved = async () => {
     try {
@@ -42,6 +48,7 @@ const SavedArticlesScreen = () => {
   const handleUnsave = async (articleId) => {
     try {
       await userAPI.saveArticle({ articleId });
+      // Immediately remove from UI without reload
       setArticles((prev) => prev.filter((a) => a._id !== articleId));
     } catch (error) {
       console.error('Unsave error:', error);
@@ -49,19 +56,16 @@ const SavedArticlesScreen = () => {
   };
 
   const renderArticle = ({ item, index }) => {
-    const fadeAnim = new Animated.Value(0);
-    Animated.timing(fadeAnim, {
-      toValue: 1,
-      duration: 300,
-      delay: index * 60,
-      useNativeDriver: true,
-    }).start();
-
     return (
-      <Animated.View style={[styles.card, { opacity: fadeAnim }]}>
+      <Pressable
+        style={({ hovered }) => [
+          styles.card,
+          hovered && styles.cardHover,
+        ]}
+      >
         <View style={styles.cardTop}>
           <View style={styles.categoryTag}>
-            <Text style={styles.categoryText}>{item.category}</Text>
+            <Text style={styles.categoryText}>{item.category || 'General'}</Text>
           </View>
           <TouchableOpacity
             onPress={() => handleUnsave(item._id)}
@@ -77,20 +81,28 @@ const SavedArticlesScreen = () => {
 
         {item.summary && item.summary.length > 0 && (
           <Text style={styles.summary} numberOfLines={2}>
-            {item.summary[0]}
+            {Array.isArray(item.summary) ? item.summary[0] : item.summary}
           </Text>
         )}
 
-        {item.tags && item.tags.length > 0 && (
-          <View style={styles.tagsRow}>
-            {item.tags.slice(0, 3).map((tag, idx) => (
-              <View key={idx} style={styles.tagChip}>
-                <Text style={styles.tagText}>{tag}</Text>
-              </View>
-            ))}
-          </View>
-        )}
-      </Animated.View>
+        <View style={styles.cardBottom}>
+          {item.source && (
+            <View style={styles.sourceRow}>
+              <Ionicons name="globe-outline" size={12} color={COLORS.textLight} />
+              <Text style={styles.sourceText}>{item.source}</Text>
+            </View>
+          )}
+          {item.tags && item.tags.length > 0 && (
+            <View style={styles.tagsRow}>
+              {item.tags.slice(0, 3).map((tag, idx) => (
+                <View key={idx} style={styles.tagChip}>
+                  <Text style={styles.tagText}>{tag}</Text>
+                </View>
+              ))}
+            </View>
+          )}
+        </View>
+      </Pressable>
     );
   };
 
@@ -111,7 +123,9 @@ const SavedArticlesScreen = () => {
         </View>
         <View>
           <Text style={styles.headerTitle}>Saved Articles</Text>
-          <Text style={styles.headerSubtitle}>Your bookmarked reads</Text>
+          <Text style={styles.headerSubtitle}>
+            {articles.length > 0 ? `${articles.length} bookmarked` : 'Your bookmarked reads'}
+          </Text>
         </View>
       </View>
 
@@ -195,6 +209,11 @@ const styles = StyleSheet.create({
     padding: SIZES.cardPadding,
     marginBottom: 12,
     ...SHADOWS.medium,
+    ...(Platform.OS === 'web' ? { transition: 'all 0.15s ease', cursor: 'pointer' } : {}),
+  },
+  cardHover: {
+    transform: [{ scale: 1.01 }],
+    shadowOpacity: 0.15,
   },
   cardTop: {
     flexDirection: 'row',
@@ -229,6 +248,21 @@ const styles = StyleSheet.create({
     color: COLORS.textSecondary,
     lineHeight: 20,
     marginBottom: 10,
+  },
+  cardBottom: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  sourceRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
+  sourceText: {
+    fontSize: SIZES.tiny,
+    ...FONTS.medium,
+    color: COLORS.textLight,
   },
   tagsRow: {
     flexDirection: 'row',

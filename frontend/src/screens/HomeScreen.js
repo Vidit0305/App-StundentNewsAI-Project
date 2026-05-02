@@ -13,6 +13,7 @@ import {
   Platform,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
+import { useFocusEffect } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import { COLORS, FONTS, SIZES, SHADOWS } from '../constants/theme';
 import { newsAPI, userAPI } from '../services/api';
@@ -223,8 +224,14 @@ const HomeScreen = () => {
 
   useEffect(() => {
     fetchNews();
-    fetchSavedArticles();
   }, [selectedCategory]);
+
+  // Refresh saved article IDs when tab is focused
+  useFocusEffect(
+    useCallback(() => {
+      fetchSavedArticles();
+    }, [])
+  );
 
   const fetchNews = async (pageNum = 1, isRefresh = false) => {
     try {
