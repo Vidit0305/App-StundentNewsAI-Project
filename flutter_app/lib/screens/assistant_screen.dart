@@ -31,7 +31,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
   final List<_Message> _messages = [
     (
       text:
-          'Hello! I am your StudentAI assistant. I can help you with career '
+          'Hello! I am your AI News assistant. I can help you with career '
           'advice, learning recommendations, and study strategies. How can I '
           'help you today?',
       fromUser: false,

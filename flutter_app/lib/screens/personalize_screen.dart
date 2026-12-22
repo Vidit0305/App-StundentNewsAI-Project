@@ -192,7 +192,7 @@ class _PersonalizeScreenState extends State<PersonalizeScreen> {
       ),
       const SizedBox(height: 24),
       Text(
-        'Welcome to StudentAI News!',
+        'Welcome to AI News!',
         textAlign: TextAlign.center,
         style: ts(24, weight: bold),
       ),

@@ -1,6 +1,6 @@
-# StudentAI News (Flutter)
+# AI News (Flutter)
 
-Flutter version of the StudentAI News app. It opens straight into the news feed
+Flutter version of the AI News app. It opens straight into the news feed
 after the loading screen: there is no login, and no server to run.
 
 | Feature | How it works |

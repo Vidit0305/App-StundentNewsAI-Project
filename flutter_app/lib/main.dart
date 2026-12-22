@@ -29,7 +29,7 @@ class StudentNewsApp extends StatelessWidget {
   Widget build(BuildContext context) => StoreScope(
     store: store,
     child: MaterialApp(
-      title: 'StudentAI News',
+      title: 'AI News',
       debugShowCheckedModeBanner: false,
       theme: appTheme,
       home: const AnnotatedRegion<SystemUiOverlayStyle>(

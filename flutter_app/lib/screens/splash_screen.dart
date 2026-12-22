@@ -83,7 +83,7 @@ class _SplashScreenState extends State<SplashScreen>
                     ),
                     const SizedBox(height: 20),
                     Text(
-                      'StudentAI News',
+                      'AI News',
                       textAlign: TextAlign.center,
                       style: ts(32, weight: bold, spacing: 0.5),
                     ),

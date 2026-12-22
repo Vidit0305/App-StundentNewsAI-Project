@@ -25,7 +25,7 @@ String generateSmartResponse(String message, Profile user) {
     text,
   )) {
     final greetings = [
-      "Hello $userName! Great to see you here. I'm your StudentAI assistant, and I'm ready to help you with anything related to your academic and career journey.\n\nHere are some things I can help you with:\n\n1. Career advice and placement preparation\n2. Skill recommendations based on current trends\n3. Study tips and time management strategies\n4. Internship and job search guidance\n5. Technology and tool recommendations\n\nWhat would you like to explore today?",
+      "Hello $userName! Great to see you here. I'm your AI News assistant, and I'm ready to help you with anything related to your academic and career journey.\n\nHere are some things I can help you with:\n\n1. Career advice and placement preparation\n2. Skill recommendations based on current trends\n3. Study tips and time management strategies\n4. Internship and job search guidance\n5. Technology and tool recommendations\n\nWhat would you like to explore today?",
       "Hey $userName! Welcome back. I'm here to help you succeed in your $branch journey.\n\nI can assist you with:\n- Learning new skills relevant to $interests\n- Preparing for placements and interviews\n- Finding internship opportunities\n- Managing your academic workload\n- Staying updated with industry trends\n\nHow can I help you today?",
       "Hi $userName! Good to connect with you. As a $branch student with interests in $interests, there is a lot we can work on together.\n\nFeel free to ask me about:\n- What skills to learn this week\n- Resume and portfolio tips\n- Current industry trends\n- Study strategies for exams\n- Career path guidance\n\nWhat's on your mind?",
     ];
@@ -47,7 +47,7 @@ String generateSmartResponse(String message, Profile user) {
     r"\b(who\s*(are|r)\s*you|what\s*(are|r)\s*you|your\s*name|what\s*can\s*you\s*do|what\s*do\s*you\s*do|introduce|about\s*you)\b",
     text,
   )) {
-    return "I'm StudentAI, your personalized AI assistant designed specifically for college students like you. Here's what I can help you with:\n\n1. Career Guidance - Placement preparation, interview tips, resume building\n2. Skill Development - Recommending skills based on industry trends and your interests ($interests)\n3. Academic Support - Study strategies, exam preparation, time management\n4. Internship Search - Finding opportunities, application tips, portfolio building\n5. Industry Insights - Latest trends in technology, AI, startups, and more\n6. Goal Planning - Creating actionable plans to achieve your goals ($goals)\n\nI personalize all my advice based on your profile as a $branch student. What would you like to explore?";
+    return "I'm AI News, your personalized AI assistant designed specifically for college students like you. Here's what I can help you with:\n\n1. Career Guidance - Placement preparation, interview tips, resume building\n2. Skill Development - Recommending skills based on industry trends and your interests ($interests)\n3. Academic Support - Study strategies, exam preparation, time management\n4. Internship Search - Finding opportunities, application tips, portfolio building\n5. Industry Insights - Latest trends in technology, AI, startups, and more\n6. Goal Planning - Creating actionable plans to achieve your goals ($goals)\n\nI personalize all my advice based on your profile as a $branch student. What would you like to explore?";
   }
 
   // --- HOW ARE YOU ---
