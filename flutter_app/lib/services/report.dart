@@ -15,21 +15,21 @@ const skillsToLearn = [
   ),
 ];
 
-const missedOpportunities = [
+/// Standing programmes worth checking. No dates here: they would go stale.
+const opportunities = [
   (
-    title: 'Google Summer Internship',
-    detail: 'Application deadline was this week - set reminders for next cycle',
+    title: 'Google Student Careers',
+    detail: 'Browse internships and early-career roles as they open',
+    url: 'https://www.google.com/about/careers/applications/students/',
   ),
   (
-    title: 'Free AWS Certification Workshop',
-    detail:
-        'Limited seats filled up quickly - follow their social media for '
-        'future events',
+    title: 'AWS Educate',
+    detail: 'Free cloud courses and hands-on labs for students',
+    url: 'https://aws.amazon.com/education/awseducate/',
   ),
   (
-    title: 'College Hackathon',
-    detail:
-        'Registrations closed - participate in upcoming events listed on '
-        'Devpost',
+    title: 'Devpost Hackathons',
+    detail: 'Find online and in-person hackathons you can join',
+    url: 'https://devpost.com/hackathons',
   ),
 ];

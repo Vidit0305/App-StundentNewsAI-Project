@@ -11,6 +11,9 @@ class Article {
     required this.tags,
     required this.source,
     required this.sourceUrl,
+    this.image = '',
+    this.preview = '',
+    this.publishedAt,
   });
 
   factory Article.fromJson(Map<String, dynamic> json) => Article(
@@ -22,6 +25,9 @@ class Article {
     tags: _strings(json['tags']),
     source: json['source'] as String? ?? '',
     sourceUrl: json['sourceUrl'] as String? ?? '',
+    image: json['image'] as String? ?? '',
+    preview: json['preview'] as String? ?? '',
+    publishedAt: DateTime.tryParse(json['publishedAt'] as String? ?? ''),
   );
 
   /// Stable across refreshes (the article URL), so bookmarks keep matching.
@@ -33,6 +39,13 @@ class Article {
   final List<String> tags;
   final String source;
   final String sourceUrl;
+  final String image;
+
+  /// Opening lines from the news API; the full text comes from the publisher.
+  final String preview;
+  final DateTime? publishedAt;
+
+  String get description => summary.firstOrNull ?? '';
 
   Map<String, dynamic> toJson() => {
     'id': id,
@@ -43,6 +56,9 @@ class Article {
     'tags': tags,
     'source': source,
     'sourceUrl': sourceUrl,
+    'image': image,
+    'preview': preview,
+    'publishedAt': publishedAt?.toIso8601String(),
   };
 }
 

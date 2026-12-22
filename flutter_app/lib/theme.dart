@@ -74,6 +74,12 @@ final appTheme = ThemeData(
     surface: Colors.white,
   ),
   scaffoldBackgroundColor: AppColors.background,
+  snackBarTheme: SnackBarThemeData(
+    behavior: SnackBarBehavior.floating,
+    backgroundColor: AppColors.text,
+    actionTextColor: AppColors.primaryLight,
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+  ),
 );
 
 Color categoryColor(String category) => switch (category) {

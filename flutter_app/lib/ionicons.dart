@@ -67,4 +67,6 @@ abstract final class Ionicons {
   static const trendingUp = IconData(0xf5fb, fontFamily: 'Ionicons');
   static const trendingUpOutline = IconData(0xf5fc, fontFamily: 'Ionicons');
   static const warningOutline = IconData(0xf629, fontFamily: 'Ionicons');
+  static const shareSocialOutline = IconData(0xf575, fontFamily: 'Ionicons');
+  static const openOutline = IconData(0xf488, fontFamily: 'Ionicons');
 }

@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 
+import '../article_widgets.dart';
 import '../ionicons.dart';
 import '../models.dart';
 import '../services/report.dart';
 import '../store.dart';
 import '../theme.dart';
 import '../widgets.dart';
+import 'article_screen.dart';
 
 class ReportScreen extends StatelessWidget {
   const ReportScreen({super.key});
@@ -17,7 +19,6 @@ class ReportScreen extends StatelessWidget {
     return Column(
       children: [
         const ScreenHeader(
-          icon: Ionicons.analytics,
           title: 'Weekly Report',
           subtitle: 'Insights for you',
         ),
@@ -31,7 +32,7 @@ class ReportScreen extends StatelessWidget {
               }
             },
             child: ListView(
-              padding: const EdgeInsets.all(screenPadding),
+              padding: const EdgeInsets.symmetric(vertical: 8),
               physics: const AlwaysScrollableScrollPhysics(),
               children: [
                 const _SectionTitle(
@@ -40,13 +41,18 @@ class ReportScreen extends StatelessWidget {
                 ),
                 if (top.isEmpty)
                   Padding(
-                    padding: const EdgeInsets.only(bottom: 10),
+                    padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
                     child: Text(
                       'No news loaded yet. Pull down to refresh.',
                       style: ts(14, color: AppColors.textSecondary),
                     ),
                   ),
-                for (final (i, article) in top.indexed) _news(i + 1, article),
+                for (final (i, article) in top.indexed)
+                  ArticleTile(
+                    article: article,
+                    origin: 'report',
+                    number: i + 1,
+                  ),
                 const SizedBox(height: 14),
                 const _SectionTitle(
                   Ionicons.schoolOutline,
@@ -66,22 +72,21 @@ class ReportScreen extends StatelessWidget {
                   ),
                 const SizedBox(height: 14),
                 const _SectionTitle(
-                  Ionicons.alertCircleOutline,
-                  'Opportunities Missed',
+                  Ionicons.rocketOutline,
+                  'Opportunities to Explore',
                   color: AppColors.amber,
                   background: AppColors.amberSoft,
                 ),
-                for (final missed in missedOpportunities)
+                for (final item in opportunities)
                   _Card(
-                    accent: const Color(0xFFFBBF24),
                     leading: const IconTile(
-                      Ionicons.timeOutline,
-                      iconSize: 20,
+                      Ionicons.openOutline,
                       color: AppColors.amber,
                       background: AppColors.amberSoft,
                     ),
-                    title: missed.title,
-                    detail: missed.detail,
+                    onTap: () => openLink(context, item.url),
+                    title: item.title,
+                    detail: item.detail,
                   ),
               ],
             ),
@@ -90,25 +95,6 @@ class ReportScreen extends StatelessWidget {
       ],
     );
   }
-
-  Widget _news(int number, Article article) => _Card(
-    leading: Container(
-      width: 32,
-      height: 32,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: AppColors.primarySoft,
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Text(
-        '$number',
-        style: ts(14, weight: bold, color: AppColors.primary),
-      ),
-    ),
-    title: article.title,
-    detail: article.summary.firstOrNull ?? '',
-    footer: Pill(article.category, fontSize: 10),
-  );
 }
 
 class _SectionTitle extends StatelessWidget {
@@ -125,7 +111,7 @@ class _SectionTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: 16),
+    padding: const EdgeInsets.fromLTRB(20, 4, 20, 10),
     child: Row(
       children: [
         IconTile(icon, color: color, background: background),
@@ -143,56 +129,54 @@ class _Card extends StatelessWidget {
     required this.leading,
     required this.title,
     required this.detail,
-    this.footer,
-    this.accent,
+    this.onTap,
   });
 
   final Widget leading;
   final String title, detail;
-  final Widget? footer;
-  final Color? accent;
+  final VoidCallback? onTap;
 
   @override
-  Widget build(BuildContext context) => Pressable(
-    child: Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      clipBehavior: Clip.antiAlias,
+  Widget build(BuildContext context) {
+    final card = Container(
+      margin: const EdgeInsets.fromLTRB(20, 5, 20, 5),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(18),
         boxShadow: shadowSmall,
       ),
-      child: Container(
-        padding: const EdgeInsets.all(14),
-        decoration: accent == null
-            ? null
-            : BoxDecoration(
-                border: Border(left: BorderSide(color: accent!, width: 3)),
-              ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            leading,
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(title, style: ts(14, weight: semiBold, line: 20)),
-                  const SizedBox(height: 4),
-                  Text(
-                    detail,
-                    maxLines: 3,
-                    overflow: TextOverflow.ellipsis,
-                    style: ts(12, color: AppColors.textSecondary, line: 18),
-                  ),
-                  if (footer != null) ...[const SizedBox(height: 8), footer!],
-                ],
-              ),
+      child: Row(
+        children: [
+          leading,
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: ts(15, weight: semiBold)),
+                const SizedBox(height: 3),
+                Text(
+                  detail,
+                  style: ts(13, color: AppColors.textSecondary, line: 18),
+                ),
+              ],
             ),
-          ],
-        ),
+          ),
+          if (onTap != null)
+            const Icon(
+              Ionicons.chevronForward,
+              size: 18,
+              color: AppColors.textLight,
+            ),
+        ],
       ),
-    ),
-  );
+    );
+    return onTap == null
+        ? card
+        : Semantics(
+            button: true,
+            child: Pressable(onTap: onTap, child: card),
+          );
+  }
 }

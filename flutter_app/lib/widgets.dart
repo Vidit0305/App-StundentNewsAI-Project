@@ -87,65 +87,51 @@ class IconTile extends StatelessWidget {
   );
 }
 
-/// White bar with an icon, title and subtitle.
+/// Large page title with a subtitle.
 class ScreenHeader extends StatelessWidget {
   const ScreenHeader({
     super.key,
-    required this.icon,
     required this.title,
     required this.subtitle,
     this.online = false,
   });
 
-  final IconData icon;
   final String title, subtitle;
   final bool online;
 
   @override
   Widget build(BuildContext context) => Container(
+    width: double.infinity,
     padding: EdgeInsets.fromLTRB(
       screenPadding,
-      MediaQuery.paddingOf(context).top + 16,
+      MediaQuery.paddingOf(context).top + 18,
       screenPadding,
-      16,
+      14,
     ),
-    decoration: BoxDecoration(
-      color: Colors.white,
-      border: const Border(bottom: BorderSide(color: AppColors.borderLight)),
-      boxShadow: shadowSmall,
-    ),
-    child: Row(
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        IconTile(icon, size: 44, iconSize: 21, radius: 14),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(title, style: ts(20, weight: bold)),
-              const SizedBox(height: 2),
-              Row(
-                children: [
-                  if (online)
-                    Container(
-                      width: 7,
-                      height: 7,
-                      margin: const EdgeInsets.only(right: 6),
-                      decoration: const BoxDecoration(
-                        color: AppColors.success,
-                        shape: BoxShape.circle,
-                      ),
-                    ),
-                  Flexible(
-                    child: Text(
-                      subtitle,
-                      style: ts(12, color: AppColors.textSecondary),
-                    ),
-                  ),
-                ],
+        Text(title, style: ts(28, weight: bold, spacing: -0.5)),
+        const SizedBox(height: 4),
+        Row(
+          children: [
+            if (online)
+              Container(
+                width: 7,
+                height: 7,
+                margin: const EdgeInsets.only(right: 6),
+                decoration: const BoxDecoration(
+                  color: AppColors.success,
+                  shape: BoxShape.circle,
+                ),
               ),
-            ],
-          ),
+            Flexible(
+              child: Text(
+                subtitle,
+                style: ts(14, color: AppColors.textSecondary),
+              ),
+            ),
+          ],
         ),
       ],
     ),
@@ -339,4 +325,49 @@ class PrimaryButton extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Pulses its child while content loads.
+class Shimmer extends StatefulWidget {
+  const Shimmer({super.key, required this.child});
+  final Widget child;
+
+  @override
+  State<Shimmer> createState() => _ShimmerState();
+}
+
+class _ShimmerState extends State<Shimmer> with SingleTickerProviderStateMixin {
+  late final _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(seconds: 1),
+  )..repeat(reverse: true);
+  late final _opacity = Tween(begin: 0.4, end: 1.0).animate(_controller);
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      FadeTransition(opacity: _opacity, child: widget.child);
+}
+
+class SkeletonBar extends StatelessWidget {
+  const SkeletonBar({super.key, this.widthFactor = 1, required this.height});
+  final double widthFactor, height;
+
+  @override
+  Widget build(BuildContext context) => FractionallySizedBox(
+    widthFactor: widthFactor,
+    child: Container(
+      height: height,
+      margin: const EdgeInsets.only(bottom: 12),
+      decoration: BoxDecoration(
+        color: AppColors.skeleton,
+        borderRadius: BorderRadius.circular(6),
+      ),
+    ),
+  );
 }

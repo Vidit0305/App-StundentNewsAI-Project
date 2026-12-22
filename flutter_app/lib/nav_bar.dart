@@ -2,17 +2,16 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
-import 'theme.dart';
-
 enum NavIcon { home, report, assistant, saved, settings }
 
-/// [flex] shares the width by label length so long labels stay full size.
+/// Labels are not drawn; they name the buttons for screen readers and on
+/// long press.
 const _items = [
-  (label: 'Home', icon: NavIcon.home, flex: 10),
-  (label: 'Weekly Report', icon: NavIcon.report, flex: 14),
-  (label: 'AI Assistant', icon: NavIcon.assistant, flex: 13),
-  (label: 'Saved', icon: NavIcon.saved, flex: 10),
-  (label: 'Settings', icon: NavIcon.settings, flex: 10),
+  (label: 'Home', icon: NavIcon.home),
+  (label: 'Weekly Report', icon: NavIcon.report),
+  (label: 'AI Assistant', icon: NavIcon.assistant),
+  (label: 'Saved', icon: NavIcon.saved),
+  (label: 'Settings', icon: NavIcon.settings),
 ];
 
 /// Floating white pill with illustrated icons.
@@ -28,7 +27,7 @@ class AppNavBar extends StatelessWidget {
     minimum: const EdgeInsets.only(bottom: 10),
     child: Container(
       margin: const EdgeInsets.fromLTRB(10, 6, 10, 0),
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
       decoration: BoxDecoration(
         color: Colors.white,
         border: Border.all(color: const Color(0xFFD6E8F7), width: 1.5),
@@ -45,7 +44,6 @@ class AppNavBar extends StatelessWidget {
         children: [
           for (final (i, item) in _items.indexed)
             Expanded(
-              flex: item.flex,
               child: _NavButton(
                 label: item.label,
                 icon: item.icon,
@@ -72,56 +70,46 @@ class _NavButton extends StatelessWidget {
   final bool selected;
   final VoidCallback onTap;
 
-  static const _duration = Duration(milliseconds: 200);
+  static const _duration = Duration(milliseconds: 250);
 
   @override
   Widget build(BuildContext context) => Semantics(
     button: true,
     selected: selected,
-    child: GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: onTap,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          AnimatedContainer(
+    child: Tooltip(
+      message: label,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: Center(
+          heightFactor: 1,
+          child: AnimatedContainer(
             duration: _duration,
-            width: 54,
-            height: 38,
+            curve: Curves.easeOut,
+            width: 58,
+            height: 48,
             alignment: Alignment.center,
             decoration: BoxDecoration(
               color: selected
                   ? const Color(0xFFE3ECF8)
                   : const Color(0x00E3ECF8),
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(20),
             ),
-            child: AnimatedOpacity(
+            child: AnimatedScale(
               duration: _duration,
-              opacity: selected ? 1 : 0.5,
-              child: CustomPaint(
-                size: const Size.square(32),
-                painter: _NavIconPainter(icon),
+              curve: Curves.easeOutBack,
+              scale: selected ? 1 : 0.86,
+              child: AnimatedOpacity(
+                duration: _duration,
+                opacity: selected ? 1 : 0.5,
+                child: CustomPaint(
+                  size: const Size.square(36),
+                  painter: _NavIconPainter(icon),
+                ),
               ),
             ),
           ),
-          const SizedBox(height: 5),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(
-              label,
-              maxLines: 1,
-              textScaler: MediaQuery.textScalerOf(context)
-                  .clamp(maxScaleFactor: 1.2),
-              style: ts(
-                11.5,
-                weight: selected ? bold : medium,
-                color: selected
-                    ? const Color(0xFF1B6FC2)
-                    : const Color(0xFF546E7A),
-              ),
-            ),
-          ),
-        ],
+        ),
       ),
     ),
   );

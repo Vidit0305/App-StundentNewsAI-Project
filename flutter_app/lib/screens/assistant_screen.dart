@@ -95,7 +95,6 @@ class _AssistantScreenState extends State<AssistantScreen> {
     return Column(
       children: [
         const ScreenHeader(
-          icon: Ionicons.sparkles,
           title: 'AI Assistant',
           subtitle: 'Ready to help',
           online: true,
@@ -121,33 +120,19 @@ class _AssistantScreenState extends State<AssistantScreen> {
         style: ts(14, weight: semiBold, color: AppColors.textSecondary),
       ),
       const SizedBox(height: 10),
-      for (final suggestion in suggestions)
-        Pressable(
-          onTap: () => _send(suggestion),
-          child: Container(
-            margin: const EdgeInsets.only(bottom: 8),
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              border: Border.all(color: AppColors.borderLight),
-              borderRadius: BorderRadius.circular(12),
-              boxShadow: shadowSmall,
+      Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        children: [
+          for (final suggestion in suggestions)
+            SelectChip(
+              label: suggestion,
+              selected: false,
+              onTap: () => _send(suggestion),
             ),
-            child: Row(
-              children: [
-                const Icon(
-                  Ionicons.arrowForwardCircleOutline,
-                  size: 16,
-                  color: AppColors.primary,
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(suggestion, style: ts(14, weight: medium)),
-                ),
-              ],
-            ),
-          ),
-        ),
+        ],
+      ),
+      const SizedBox(height: 8),
     ],
   );
 

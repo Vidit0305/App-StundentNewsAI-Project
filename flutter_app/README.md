@@ -5,6 +5,7 @@ after the loading screen: there is no login, and no server to run.
 
 | Feature | How it works |
 | --- | --- |
+| Full article | Tap a story: reads the publisher's page and shows its text, or a preview with a link when the site is paywalled or blocks it |
 | News feed | Calls the GNews API from the device; the last results stay available offline |
 | Personalization, bookmarks | Stored on the device |
 | AI Assistant | On-device keyword-matched guides (ported from `backend/routes/ai.js`) |

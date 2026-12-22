@@ -90,6 +90,22 @@ class AppStore extends ChangeNotifier {
     notifyListeners();
   }
 
+  final _bodies = <String, List<String>>{};
+
+  /// Full text of [article], kept for the session. Empty if unavailable.
+  Future<List<String>> loadBody(Article article) async {
+    final cached = _bodies[article.id];
+    if (cached != null) return cached;
+    try {
+      final body = await _news.fetchBody(article);
+      if (body.isNotEmpty) _bodies[article.id] = body;
+      return body;
+    } catch (error) {
+      debugPrint('Article fetch failed: $error');
+      return const [];
+    }
+  }
+
   Future<void> clearAll() async {
     _profile = const Profile();
     _saved = [];

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:news/main.dart';
+import 'package:news/screens/article_screen.dart';
 import 'package:news/screens/splash_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -28,7 +29,7 @@ void main() {
     expect(find.byType(SplashScreen), findsOneWidget);
     await passSplash(tester);
     expect(find.byType(SplashScreen), findsNothing);
-    expect(find.text('Hello, Student'), findsOneWidget);
+    expect(find.textContaining(', Student'), findsOneWidget);
     expect(find.textContaining('part 1'), findsWidgets);
     expect(
       find.textContaining(RegExp('log ?in|sign', caseSensitive: false)),
@@ -40,7 +41,7 @@ void main() {
     await launch(tester, FakeNews());
     await passSplash(tester);
     await tester.tap(find.byTooltip('Bookmark').first);
-    await tester.tap(find.text('Saved'));
+    await tester.tap(find.byTooltip('Saved'));
     await tester.pumpAndSettle();
     expect(find.text('1 bookmarked'), findsOneWidget);
     await tester.tap(find.byTooltip('Remove bookmark').hitTestable());
@@ -68,7 +69,7 @@ void main() {
   testWidgets('assistant replies to a suggestion', (tester) async {
     await launch(tester, FakeNews());
     await passSplash(tester);
-    await tester.tap(find.text('AI Assistant').last);
+    await tester.tap(find.byTooltip('AI Assistant'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Help me with my resume'));
     await tester.pump(const Duration(milliseconds: 300));
@@ -81,7 +82,7 @@ void main() {
     final news = FakeNews();
     await launch(tester, news);
     await passSplash(tester);
-    await tester.tap(find.text('Settings'));
+    await tester.tap(find.byTooltip('Settings'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Personalize Your Feed'));
     await tester.pumpAndSettle();
@@ -114,8 +115,12 @@ void main() {
     tester.platformDispatcher.textScaleFactorTestValue = 1.6;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     await passSplash(tester);
+    await tester.tap(find.textContaining('part 1'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pumpAndSettle();
     for (final tab in ['Weekly Report', 'AI Assistant', 'Saved', 'Settings']) {
-      await tester.tap(find.text(tab).last);
+      await tester.tap(find.byTooltip(tab));
       await tester.pumpAndSettle();
     }
     await tester.ensureVisible(find.text('Interests'));
@@ -124,5 +129,54 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Edit Interests'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('tapping a story opens the full article', (tester) async {
+    await launch(tester, FakeNews());
+    await passSplash(tester);
+    await tester.tap(find.textContaining('part 1'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ArticleScreen), findsOneWidget);
+    expect(
+      find.text('Free courses help students learn skills.'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('the final lesson is free'), findsOneWidget);
+    expect(find.textContaining('newsletter'), findsNothing);
+    expect(find.text('View Original Article'), findsOneWidget);
+    await tester.tap(find.byTooltip('Bookmark').first);
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ArticleScreen), findsNothing);
+    expect(find.byTooltip('Remove bookmark'), findsOneWidget);
+  });
+
+  testWidgets('unreadable story shows the preview and links out', (
+    tester,
+  ) async {
+    final news = FakeNews()
+      ..page = articlePage(
+        head: '<script>{"isAccessibleForFree": "False"}</script>',
+      );
+    await launch(tester, news);
+    await passSplash(tester);
+    await tester.tap(find.textContaining('part 1'));
+    await tester.pumpAndSettle();
+    expect(find.text('Opening lines of the story…'), findsOneWidget);
+    expect(find.text('Read Full Story'), findsOneWidget);
+  });
+
+  testWidgets('swiping a saved story removes it, with undo', (tester) async {
+    await launch(tester, FakeNews());
+    await passSplash(tester);
+    await tester.tap(find.byTooltip('Bookmark').first);
+    await tester.tap(find.byTooltip('Saved'));
+    await tester.pumpAndSettle();
+    await tester.drag(find.byType(Dismissible), const Offset(-600, 0));
+    await tester.pumpAndSettle();
+    expect(find.text('No saved articles'), findsOneWidget);
+    await tester.tap(find.text('Undo'));
+    await tester.pumpAndSettle();
+    expect(find.text('1 bookmarked'), findsOneWidget);
   });
 }

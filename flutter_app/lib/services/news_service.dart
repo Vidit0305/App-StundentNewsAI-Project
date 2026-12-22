@@ -1,8 +1,10 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
 import '../models.dart';
+import 'reader.dart';
 
 /// Same GNews key the Node backend uses. Override at build time with
 /// `--dart-define=GNEWS_API_KEY=...`. Any key shipped in an APK is extractable.
@@ -48,9 +50,35 @@ class NewsException implements Exception {
 }
 
 class NewsService {
-  NewsService({http.Client? client}) : _client = client ?? http.Client();
+  /// Pages are parsed off the UI thread; tests pass a synchronous [extract].
+  NewsService({
+    http.Client? client,
+    Future<List<String>> Function(({String page, String title}))? extract,
+  }) : _client = client ?? http.Client(),
+       _extract = extract ?? ((input) => compute(extractParagraphs, input));
 
   final http.Client _client;
+  final Future<List<String>> Function(({String page, String title})) _extract;
+
+  /// The story's paragraphs from the publisher's page. Empty when the page
+  /// can't be read, in which case the caller links to the original.
+  Future<List<String>> fetchBody(Article article) async {
+    final response = await _client
+        .get(
+          Uri.parse(article.sourceUrl),
+          headers: const {
+            'User-Agent': 'Mozilla/5.0 (Linux; Android 14; Mobile) AINews/1.2',
+            'Accept': 'text/html',
+          },
+        )
+        .timeout(const Duration(seconds: 12));
+    if (response.statusCode != 200) return const [];
+    final type = response.headers['content-type']?.toLowerCase() ?? '';
+    final page = type.contains('8859-1') || type.contains('1252')
+        ? latin1.decode(response.bodyBytes)
+        : utf8.decode(response.bodyBytes, allowMalformed: true);
+    return _extract((page: page, title: article.title));
+  }
 
   /// The query for [category], personalised from [profile] for "All".
   static String queryFor(String category, Profile profile) {
@@ -105,6 +133,15 @@ class NewsService {
       tags: detectTags('$title $description'),
       source: (raw['source'] as Map?)?['name'] as String? ?? 'News',
       sourceUrl: raw['url'] as String,
+      // Android blocks plain http images.
+      image: (raw['image'] as String? ?? '').replaceFirst(
+        RegExp('^http:'),
+        'https:',
+      ),
+      preview: (raw['content'] as String? ?? '')
+          .replaceFirst(RegExp(r'\s*(\.\.\.|…)?\s*\[\d+ chars\]$'), '…')
+          .trim(),
+      publishedAt: DateTime.tryParse(raw['publishedAt'] as String? ?? ''),
     );
   }
 }
